@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-let handlers={},buttons={};function node(){return {children:[],classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},appendChild(el){this.children.push(el)},setAttribute(){},addEventListener(){},getBoundingClientRect(){return {left:0,top:0}},textContent:''}}
+let handlers={},buttons={};function node(){return {children:[],classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},dataset:{},getBoundingClientRect:()=>({left:0,top:0,right:0,bottom:0,width:0,height:0}),appendChild(el){this.children.push(el)},setAttribute(){},addEventListener(){},getBoundingClientRect(){return {left:0,top:0}},textContent:''}}
 const canvas=node();const ctx=new Proxy({}, {get(_,key){return (...args)=>key==='createRadialGradient'?{addColorStop(){}}:undefined},set(){return true}});canvas.getContext=()=>ctx;const ids=new Proxy({}, {get(o,k){return o[k]??(o[k]=node())}});ids.c=canvas;// The stub used to fabricate an element for ANY id, so a page that had lost half
 // its markup still scored green - a merged tree once came through with no #undo
 // button and this file passed all thirteen checks. It now reads the ids that are
