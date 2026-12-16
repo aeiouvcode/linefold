@@ -269,6 +269,22 @@ The game's only verb was a pointer drag on a canvas, so a keyboard user could re
 
 Frames: `/downloads/lf-tap-ring.png` (the pending stop ringed), `/downloads/lf-keyboard.png` (dashed cursor on the next stop, red focus outline on the board).
 
+## Undo: the design, before any code
+
+The failure it exists for is specific: a player taps two free stops, the selected line is redrawn, and the district's own seeded line is gone with no way back except losing the run. Drag does the same thing, so this is not a tap bug - it is a verb with no reverse.
+
+**One step, not a stack.** The accident is a single wrong gesture, and one step makes it recoverable. A stack invites a history UI, a depth question and a memory of state that the game has never needed; if it turns out people undo twice, the change is a counter, not a redesign.
+
+**Snapshot, not inverse operations.** Before a line edit commits, copy the state the edit can change: the four line arrays, the tunnel count, the station list with each station's queue, and the hub. Undo restores that copy wholesale. Inverses would need a separate case for each edit shape - extend, prepend, loop-replace, and Elsewhere's station close with its queue drain to a neighbour - and the one that gets forgotten is the one that corrupts a run. One snapshot covers line edits, station removal and tunnel spend by construction, which is the same argument that made the tap route rewrite the gesture instead of reimplementing the commit.
+
+**A control in the transport, not a gesture.** A gesture is undiscoverable, and this is the control a player reaches for in the second after a mistake, which is the worst moment to require a learned gesture. The transport already holds the four line swatches; undo belongs beside the tunnel counter at the bottom left, which is where the other non-line resource already lives. It appears only when there is something to undo and disappears again, so the resting page keeps the composition the critic scored 9.5 on. Being a real button, it is also the first verb a keyboard user can reach without the canvas.
+
+**Cleared on start and on an ending.** Undo is within a run. It is emptied by `start()`, by a win and by an overflow, so it can never reopen a finished district or resurrect a city that has already been replaced.
+
+**Cost, measured after the fact: +1,678 raw and +437 gzipped** (35,677 -> 37,355 raw, 12,864 -> 13,301 gzipped), against an estimate of 450-500 raw. The estimate was wrong by more than a factor of three, which is worth keeping in the record as the reason estimates of this kind get measured rather than quoted.
+
+**Built as designed, with the three constraints the owner set.** The control does not shift the transport: it is fixed above the tunnel counter rather than in its row, and the counter's x is 18 with the control absent and 18 with it present at every width. The snapshot is the only way state changes: the suite asserts exactly three mentions of `saveUndo`, its own definition and the two mutation paths, so a third path would fail the gate rather than quietly restoring a state that never existed. And the control is gone after a win or a loss, because `win()` and `lose()` clear the snapshot and refresh the control, so a completed district cannot be undone back open.
+
 ## Non-goals## Non-goals
 
 - Vertical or twin rivers (new geometry), landscape layout, new upgrade types, sound design, any account or network feature.
