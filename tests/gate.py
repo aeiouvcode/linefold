@@ -67,6 +67,28 @@ else:
     check('keyboard extends like a drag', d['extendKeyboardEqualsDrag'])
     check('tap pair on joined stops is a no-op', d['tapOnJoinedPair']['unchanged'])
 
+# 4b. the train must not be painted in its line's own colour. The critic found it
+#     "invisible against its own line, which no gate in that repo tests" - so this
+#     renders a line with a train on it and requires the train's box to contain
+#     cream body pixels and dark outline pixels, not mostly line colour.
+d, raw = run('/tmp/trainprobe.js', 412, 915, 'train', preload='/tmp/det.js')
+if d is None or not d.get('trains'):
+    check('train is visible on its line', False, 'no train to measure')
+else:
+    im = np.array(Image.open(f'{FR}/train.png').convert('RGB')).astype(int)
+    h, w = im.shape[:2]
+    k = w / 412.0                                  # the capture is at device pixel ratio, the probe reports CSS px
+    cx, cy = int(d['x'] * k), int(d['y'] * k)
+    r = int(12 * k)
+    box = im[max(0, cy - r):min(h, cy + r), max(0, cx - int(20 * k)):min(w, cx + int(20 * k))].reshape(-1, 3)
+    line = np.array([0xd6, 0x51, 0x3f])          # line 1's colour
+    cream = np.array([0xfb, 0xf9, 0xf2])
+    dark = np.array([0x2c, 0x33, 0x31])
+    near = lambda ref: (np.abs(box - ref).max(axis=1) < 26)
+    f_line, f_cream, f_dark = near(line).mean(), near(cream).mean(), near(dark).mean()
+    ok = f_cream >= 0.10 and f_dark >= 0.05 and f_line <= 0.60
+    check('train is visible on its line', ok, f'cream {f_cream:.2f} dark {f_dark:.2f} line {f_line:.2f} in a 40x24 box')
+
 # 5. the opening frame has stations on it, and the bytes
 d, raw = run('/tmp/state.js', 412, 915, 'opening', preload='/tmp/t0.js')
 a = np.array(Image.open(f'{FR}/opening.png').convert('RGB')).astype(int)[200:]
