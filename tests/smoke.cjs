@@ -34,6 +34,21 @@ assert.equal(snap(),byTap,'the drag and the tap route must lay the same line: dr
 context.start(0);S=context.__lf.stations;L=context.__lf.lines;vm.runInContext("selected=0",context);
 let joined=snap();tapAt(S[0]);tapAt(S[2]);
 assert.equal(snap(),joined,'a tap pair on two stops already joined must not rewrite the line: it was '+joined+' and is now '+snap());
+// Undo: a snapshot taken before each mutation, restored wholesale. One step, and both
+// mutation paths - the line commit and Elsewhere's close - take one.
+const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+assert.equal((src.match(/saveUndo\(/g)||[]).length,3,'exactly three mentions of saveUndo: its definition and the two mutation paths');
+context.start(0);S=context.__lf.stations;L=context.__lf.lines;vm.runInContext("selected=2",context);
+// undo rebinds `lines` rather than mutating it, so every read here goes through the live binding
+const cur=()=>JSON.stringify(context.__lf.lines.map(l=>l.map(q=>context.__lf.stations.indexOf(q))));
+const beforeUndo=cur(), tunnelsBefore=context.__lf.state.tunnels;
+context.down({preventDefault(){},clientX:S[0].x,clientY:S[0].y});context.up({preventDefault(){},clientX:S[1].x,clientY:S[1].y});
+assert.notEqual(cur(),beforeUndo,'the edit must change the line before undo is meaningful');
+context.undo();
+assert.equal(cur(),beforeUndo,'undo must restore the line array exactly');
+assert.equal(context.__lf.state.tunnels,tunnelsBefore,'undo must refund a tunnel spent by the edit');
+context.undo();
+assert.equal(cur(),beforeUndo,'a second undo has nothing to restore and must change nothing');
 // Leave the pointer-route state the delivery checks below expect: line 2 with one train.
 context.start(0);S=context.__lf.stations;L=context.__lf.lines;vm.runInContext("selected=2",context);
 context.down({preventDefault(){},clientX:S[0].x,clientY:S[0].y});context.up({preventDefault(){},clientX:S[1].x,clientY:S[1].y});
@@ -43,4 +58,4 @@ tr.seg=0;tr.p=.999;tr.dir=1;tr.load=['square'];let moved=context.__lf.state.move
 context.draw();for(let i=0;i<550;i++){if(context.__lf.state.paused)context.paused=false;if(context.ended)break;context.update(.04)}assert(context.__lf.stations.length>6);// Reaching the goal ends the district and banks progress.
 context.start(0);context.win();assert.equal(context.__lf.state.won,true);assert.equal(context.__lf.state.ended,true);assert.equal(context.__lf.state.done,1);
 context.start(1);assert.equal(context.__lf.state.done,1);assert.equal(context.__lf.state.won,false);
-console.log('PASS seed code, gated cut, init, districts, shared corridor geometry, pointer route, tap route, tap-on-joined-pair, multi-engine persistence, board/alight, growth, win, draw');
+console.log('PASS seed code, gated cut, init, districts, shared corridor geometry, pointer route, tap route, tap-on-joined-pair, undo, multi-engine persistence, board/alight, growth, win, draw');

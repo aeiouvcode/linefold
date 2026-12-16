@@ -281,7 +281,9 @@ The failure it exists for is specific: a player taps two free stops, the selecte
 
 **Cleared on start and on an ending.** Undo is within a run. It is emptied by `start()`, by a win and by an overflow, so it can never reopen a finished district or resurrect a city that has already been replaced.
 
-**Cost, estimated rather than measured:** about 40 bytes to snapshot on commit, 120 to restore, 200 for the button and its styles, 100 for the icon. Roughly 450-500 raw, which is the largest single addition since the districts themselves, so it wants its own measurement pass rather than riding along with something else.
+**Cost, measured after the fact: +1,678 raw and +437 gzipped** (35,677 -> 37,355 raw, 12,864 -> 13,301 gzipped), against an estimate of 450-500 raw. The estimate was wrong by more than a factor of three, which is worth keeping in the record as the reason estimates of this kind get measured rather than quoted.
+
+**Built as designed, with the three constraints the owner set.** The control does not shift the transport: it is fixed above the tunnel counter rather than in its row, and the counter's x is 18 with the control absent and 18 with it present at every width. The snapshot is the only way state changes: the suite asserts exactly three mentions of `saveUndo`, its own definition and the two mutation paths, so a third path would fail the gate rather than quietly restoring a state that never existed. And the control is gone after a win or a loss, because `win()` and `lose()` clear the snapshot and refresh the control, so a completed district cannot be undone back open.
 
 ## Non-goals## Non-goals
 
