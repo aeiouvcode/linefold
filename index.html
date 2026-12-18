@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pkkGEP8hqxcGmyn9IbyDpwI8jnD01slbUnvp/Mgwy1M='; style-src 'sha256-ddVsos2smcKTM/1eNu+EQe1lTvuFwiiY5i++OiHZ2/g='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fQue3dx4fzVVMPcFK3rcpAF+n0SxUTL3G8VZFMQLHso='; style-src 'sha256-ddVsos2smcKTM/1eNu+EQe1lTvuFwiiY5i++OiHZ2/g='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efebe0;color:#2c3331;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}
 .top{position:fixed;inset:0 0 auto 0;padding:max(16px,env(safe-area-inset-top)) 18px 0;pointer-events:none}
 .row{display:flex;align-items:flex-start;justify-content:space-between}.row>div:first-child{min-width:0}
@@ -73,7 +73,7 @@ function win(){won=true;ended=true;paused=true;document.getElementById('upgrade'
 let nx=lvi+1<LV.length,wk=!nx||!!(LV[lvi+1]&&!LV[lvi+1].t);
 document.getElementById('otitle').textContent=wk?'Week complete.':'District complete.';
 let mm=Math.floor(weekTime/60),ss=Math.round(weekTime%60),f=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0'),pm=Math.floor(weekPar()/60),ps=weekPar()%60;document.getElementById('obody').innerHTML=wk?('<span class="cl">'+done+' districts · '+mm+':'+String(ss).padStart(2,'0')+'</span> <span class="cl">par\u00a0'+pm+':'+String(ps).padStart(2,'0')+' <i class="tag">provisional</i></span> <span class="cl">'+(weekPar()>=weekTime?'beat by '+f(Math.round(weekPar()-weekTime)):'over by '+f(Math.round(weekTime-weekPar())))+'</span>')
-:moved+' passengers moved in '+week+' week'+(week>1?'s':'')+'.';
+:moved+' passengers moved.';
 let ol=document.getElementById('olast');if(wk){let f=x=>Math.floor(x/60)+':'+String(Math.round(x%60)).padStart(2,'0');let rec=lastWeek,prev=prevWeek;if(!rec||weekTime<rec){rec=weekTime;try{localStorage.lfWeekBest=weekTime}catch{}}try{localStorage.lfWeekPrev=weekTime}catch{}ol.textContent=rec?'best '+f(rec)+(prev?' · last week '+f(prev):''):'';ol.style.display=rec?'block':'none';lastWeek=rec;prevWeek=weekTime}else{ol.style.display='none'}let nt=document.getElementById('onote');nt.textContent=wk?'The week is done; Elsewhere has no end.':'';nt.style.display=wk?'block':'none';if(wk){weekMoved=0;weekTime=0}
 let b=document.getElementById('again');b.textContent=nx?'Next: '+LV[lvi+1].n:'Districts';b.dataset.act=nx?'next':'sheet';
 show('odist',nx);show('over',1);tone(523,.14);setTimeout(()=>tone(784,.2),130)}
