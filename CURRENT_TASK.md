@@ -316,3 +316,20 @@ Learned the hard way in this lane's own reporting, not in anyone else's gate. I 
 The rule: **a claim about a run is evidence only when the run's output is in the same message.** Not the command, not the intent, not the conclusion. The tree hash, the index.html hash and the smoke count together are evidence; "verified by fetching into a clone" on its own is a sentence about a plan.
 
 The same rule catches the pinned-frame failures from earlier in the day, which is why it lives beside them: "1,428 distinct colours and not blank" was a claim about output rather than about the subject, and it passed on a frame with an empty board.
+
+## Desktop composition (2026-12-18)
+
+The desktop review failed the page for one reason: the header spanned the full width while the play
+surface was a centred strip, so the page had two ideas of how wide it was. The bottom-left tunnel counter
+read as debris at that width.
+
+- At min-width 900px the header becomes a centred column of min(640px, 100% - 36px), and the tunnel
+  counter and the pause control move to that column's edges instead of the page's.
+- The board grows: BW = W<=520 ? min(W,H*1.3) : min(W-72, max(H*0.60, min(H*1.3,340)), 720), which is
+  540 at 1440x900 against 414 before.
+- The river stays full-bleed; the play surface stays a centred strip inside the column.
+
+Measured at 320, 412 and 1440, before and after: at 320 and 412 every control rect, the header rect, the
+tunnel counter and the canvas rect are identical and there is no overflow (scrollWidth = innerWidth);
+the only changed width is 1440, which is the point. Frames: /downloads/desk/linefold-branch-1440.png
+(before) and /downloads/desk/linefold-branch-fixed-1440.png (after).

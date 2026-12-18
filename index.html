@@ -30,7 +30,7 @@ body.begun .hint{opacity:0}
 /* Secondary labels clear AA on the cream ground (4.65:1, was 1.69-3.35:1);
    motion is opt-out; desktop gets a type step and the phone rules stay untouched. */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
-@media (min-width:900px){.brand{font-size:13px}.city{font-size:23px}.hint{font-size:13px}.day{font-size:13px}.moved{font-size:26px}.moved i{font-size:13px}.sub{font-size:13px}.dist b{font-size:23px}.dist i{font-size:13px}.dist em{font-size:13px}.code{font-size:13px}}
+@media (min-width:900px){.top{width:min(640px,calc(100% - 36px));left:50%;right:auto;transform:translateX(-50%);padding-left:0;padding-right:0}.tun{left:calc(50% - 320px);font-size:15px}.pause{right:calc(50% - 320px)}.brand{font-size:13px}.city{font-size:23px}.hint{font-size:13px}.day{font-size:13px}.moved{font-size:26px}.moved i{font-size:13px}.sub{font-size:13px}.dist b{font-size:23px}.dist i{font-size:13px}.dist em{font-size:13px}.code{font-size:13px}}
 /* A short window - landscape phone, small handset - must still show the whole
    district list and a reachable Back button. These rules sit last so they win,
    and the button is pinned so scrolling the list never hides the way out. */
@@ -53,7 +53,7 @@ const LV=[
 let lvi=0,won=false,done=0,seed=0,rs=null,best=0;try{best=parseInt(localStorage.lfBest)||0}catch{}
 function prng(a){return()=>{a=(a*1103515245+12345)&2147483647;return a/2147483647}}
 function ch(){return rs?rs():Math.random()}try{done=Math.max(0,Math.min(LV.length,parseInt(localStorage.lfDone)||0))}catch{}
-function size(){let oldH=H,oldBX=BX,oldBW=BW;W=innerWidth;H=innerHeight;C.width=W*D;C.height=H*D;x.setTransform(D,0,0,D,0,0);BW=W<=520?Math.min(W,H*1.3):Math.min(W,Math.max(H*.46,Math.min(H*1.3,340)));BX=(W-BW)/2;R=Math.max(10,Math.min(15,Math.min(BW,H)*.03));LW=R*.74;if(oldH&&oldBW&&typeof stations!=="undefined"&&stations.length){for(const s of stations){s.x=BX+(s.x-oldBX)/oldBW*BW;s.y=s.y/oldH*H}for(const p of particles){p.x=BX+(p.x-oldBX)/oldBW*BW;p.y=p.y/oldH*H}}}addEventListener('resize',size);size();
+function size(){let oldH=H,oldBX=BX,oldBW=BW;W=innerWidth;H=innerHeight;C.width=W*D;C.height=H*D;x.setTransform(D,0,0,D,0,0);BW=W<=520?Math.min(W,H*1.3):Math.min(W-72,Math.max(H*.60,Math.min(H*1.3,340)),720);BX=(W-BW)/2;R=Math.max(10,Math.min(15,Math.min(BW,H)*.03));LW=R*.74;if(oldH&&oldBW&&typeof stations!=="undefined"&&stations.length){for(const s of stations){s.x=BX+(s.x-oldBX)/oldBW*BW;s.y=s.y/oldH*H}for(const p of particles){p.x=BX+(p.x-oldBX)/oldBW*BW;p.y=p.y/oldH*H}}}addEventListener('resize',size);size();
 function riverY(px){let r=LV[lvi].r;return H*(r[0]+r[1]*Math.sin((px-BX)/BW*Math.PI*2+r[2]))}const RW=()=>Math.max(30,Math.min(46,BW*.085));
 function rnd(a,b){return a+ch()*(b-a)}function station(px,py,shape){return{id:crypto.randomUUID?crypto.randomUUID():Math.random(),x:px,y:py,shape:shape||shapes[Math.floor(ch()*3)],pass:[],heat:0,born:t}}
 function gen(){let r=ch,c=.46+r()*.08,a=.03+r()*.03,ph=r()*6.283,o=[];LV[lvi].r=[c,a,ph];
