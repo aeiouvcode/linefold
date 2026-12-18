@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wtdLkMDJYJAlxLUxwW/U7Z6XCLSwbHxcW9vjZxtg+1Q='; style-src 'sha256-ddVsos2smcKTM/1eNu+EQe1lTvuFwiiY5i++OiHZ2/g='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GBtWqJpLwXtZYB+Rzx4Op0Pp93FuYi7BjY+bMwtKJ2Q='; style-src 'sha256-ddVsos2smcKTM/1eNu+EQe1lTvuFwiiY5i++OiHZ2/g='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efebe0;color:#2c3331;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}
 .top{position:fixed;inset:0 0 auto 0;padding:max(16px,env(safe-area-inset-top)) 18px 0;pointer-events:none}
 .row{display:flex;align-items:flex-start;justify-content:space-between}.row>div:first-child{min-width:0}
@@ -67,7 +67,7 @@ v.seed.split('|').forEach((g,k)=>{lines[k]=g.split('').map(n=>stations[+n]);if(l
 show('over',0);show('sheet',0);document.body.classList.remove('begun');document.getElementById('dname').textContent=v.n;document.getElementById('dnum').textContent=(lvi+1)+'/'+LV.length;document.getElementById('dnum').style.display=v.ramp?'none':'';
 let cd=document.getElementById('code'),ci=document.getElementById('cin');cd.textContent=v.ramp?'#'+seed:'';cd.style.display=v.ramp?'flex':'none';ci.style.display='none';
 if(v.ramp)try{history.replaceState(null,'','#'+seed)}catch{}
-document.querySelector('#hint b').textContent=v.ramp?'Move passengers until the city overflows':'Move '+v.t+' passengers before a stop overflows';document.querySelector('#hint i').textContent=v.ramp?'Drag to lay · tap a stop to close':'Drag between stops, or tap two stops';ui()}
+document.querySelector('#hint b').textContent=v.ramp?'Move passengers until the city overflows':'Move '+v.t+' passengers before a stop overflows';document.querySelector('#hint i').textContent=v.ramp?'Drag to lay · tap a stop to close · drag a stop to re-aim the line':'Drag between stops, or tap two stops · drag a stop to re-aim the line';ui()}
 function show(id,on){document.getElementById(id).classList[on?'add':'remove']('show')}
 function win(){won=true;ended=true;paused=true;document.getElementById('upgrade').classList.remove('show');done=Math.max(done,lvi+1);weekMoved+=moved;weekTime+=t;try{localStorage.lfDone=done}catch{}
 let nx=lvi+1<LV.length,wk=!nx||!!(LV[lvi+1]&&!LV[lvi+1].t);
