@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r9RumydwYkDxWSJRqVXx8BKAqEnZn9C319y+uXYZUMc='; style-src 'sha256-HXQGgAO5QMkVCr+58yAmeWgDRlL6D6sJy42Ua5QwAD8='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I0VWI0jsWngq46bGocv2St8GBXXgmNw/9Rd5bENMLHQ='; style-src 'sha256-HXQGgAO5QMkVCr+58yAmeWgDRlL6D6sJy42Ua5QwAD8='; img-src 'self' data:; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ece9df"><title>Linefold</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efebe0;color:#2c3331;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}canvas{display:block;width:100%;height:100%;touch-action:none}
 .top{position:fixed;inset:0 0 auto 0;padding:max(16px,env(safe-area-inset-top)) 18px 0;pointer-events:none}
 .row{display:flex;align-items:flex-start;justify-content:space-between}.row>div:first-child{min-width:0}
@@ -113,7 +113,11 @@ function linePts(L){let out=[L[0]];for(let i=0;i<L.length-1;i++){let h=hop(L[i],
 function tracePts(P,rad){x.moveTo(P[0].x,P[0].y);for(let i=1;i<P.length-1;i++)x.arcTo(P[i].x,P[i].y,P[i+1].x,P[i+1].y,rad);x.lineTo(P.at(-1).x,P.at(-1).y)}
 function segPath(L,seg){let a=L[seg],b=L[seg+1];return hop(a,b,Math.abs(b.x-a.x)<Math.abs(b.y-a.y))}
 function pathPoint(L,seg,p,li){let P=trackPts(L,seg,li),len=[],T=0;for(let i=0;i<P.length-1;i++){let l=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);len.push(l);T+=l}let d=p*T;for(let i=0;i<len.length;i++){if(d<=len[i]||i===len.length-1){let q=len[i]?d/len[i]:0,a=P[i],b=P[i+1];return{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,ang:Math.atan2(b.y-a.y,b.x-a.x)}}d-=len[i]}}
-let weekPending=0,weekMoved=0,weekTime=0,lastWeek=null,prevWeek=null;try{lastWeek=parseFloat(localStorage.lfWeekBest)||null;prevWeek=parseFloat(localStorage.lfWeekPrev)||null}catch{}function weekPar(){let f=0;for(const v of LV){if(v.t)f+=v.t/v.p}return Math.round(f*2.5)}
+let weekPending=0,weekMoved=0,weekTime=0,lastWeek=null,prevWeek=null;try{lastWeek=parseFloat(localStorage.lfWeekBest)||null;prevWeek=parseFloat(localStorage.lfWeekPrev)||null}catch{}/* The constant is the median of six measured wins by the lane's solver, not one: the ratio of
+   win time to arrival floor came out Old Town 2.75, The Docks 2.63, Low Quarter 3.37, Union 2.89,
+   The Heights 2.98, The Loop 2.29 - median 2.82. The solver is slower than a person, so this is an
+   upper bound on competent play; it is provisional until a real week sets it. */
+function weekPar(){let f=0;for(const v of LV){if(v.t)f+=v.t/v.p}return Math.round(f*2.82)}
 function weekLabel(){let w=document.getElementById('wq');if(!w)return;w.textContent=weekPending>1?weekPending+' waiting':'';w.style.display=weekPending>1?'inline':'none'}
 function weekOffer(){weekPending++;weekLabel();document.getElementById('upgrade').classList.add('show')}
 function applyUp(u){if(u==='car'){capBonus+=2;trains.forEach(q=>q.cap+=2)}else if(u==='engine'){let li=lines.map((l,i)=>({i,n:l.length})).sort((a,b)=>b.n-a.n)[0].i;spawnTrain(li)}else if(u==='hub'){hub=stations.slice().sort((a,b)=>b.pass.length-a.pass.length)[0];hubBonus+=5}else if(u==='tunnel'){tunnels+=2}weekPending=Math.max(0,weekPending-1);if(weekPending>0)weekLabel();else document.getElementById('upgrade').classList.remove('show');ui();tone(390,.12)}
