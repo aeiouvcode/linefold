@@ -551,3 +551,23 @@ Three things worth keeping:
   "TUNNELS" is uppercased by CSS, so grepping the bytes for them finds nothing. Read the DOM.
 - `frame-ancestors` cannot be delivered from a `<meta>` tag; the browser logs it as ignored on every load. It was
   removed rather than left as noise our own CSP created.
+
+## Every district is winnable, and the solver is now a test (2026-12-18)
+
+Six districts, six wins by a bot that plays the real game. `tests/solve.py` is that bot and
+`tests/solver-baseline.json` pins the results; a district that stops winning inside its
+attempt budget is a level defect, and nothing else in the repo can detect one.
+
+The mechanic, as three strategies found it: joining same-shape stations in pairs won nothing;
+running a line through every station of a shape won five; two long lines crossing the shape
+groups - so a passenger can change lines at a shared stop - won the sixth, The Loop, on its
+seventh attempt.
+
+The par's constant was 2.5, taken from the single Old Town win. The six wins give ratios of
+2.75, 2.63, 3.37, 2.89, 2.98 and 2.29 - median 2.82 - so the constant is now the median and
+the par is 325 s rather than 288 s. The solver is slower than a person, so those are upper
+bounds; the provisional word stays on the card until a real week sets it.
+
+One correction worth keeping: an earlier reading said every measured ratio sat above 2.5.
+That was true of the five districts won at the time and false once The Loop won at 2.29. The
+old par was hard rather than broken.
