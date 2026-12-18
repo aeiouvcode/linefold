@@ -316,3 +316,219 @@ Learned the hard way in this lane's own reporting, not in anyone else's gate. I 
 The rule: **a claim about a run is evidence only when the run's output is in the same message.** Not the command, not the intent, not the conclusion. The tree hash, the index.html hash and the smoke count together are evidence; "verified by fetching into a clone" on its own is a sentence about a plan.
 
 The same rule catches the pinned-frame failures from earlier in the day, which is why it lives beside them: "1,428 distinct colours and not blank" was a claim about output rather than about the subject, and it passed on a frame with an empty board.
+
+## Desktop composition (2026-12-18)
+
+The desktop review failed the page for one reason: the header spanned the full width while the play
+surface was a centred strip, so the page had two ideas of how wide it was. The bottom-left tunnel counter
+read as debris at that width.
+
+- At min-width 900px the header becomes a centred column of min(640px, 100% - 36px), and the tunnel
+  counter and the pause control move to that column's edges instead of the page's.
+- The board grows: BW = W<=520 ? min(W,H*1.3) : min(W-72, max(H*0.60, min(H*1.3,340)), 720), which is
+  540 at 1440x900 against 414 before.
+- The river stays full-bleed; the play surface stays a centred strip inside the column.
+
+Measured at 320, 412 and 1440, before and after: at 320 and 412 every control rect, the header rect, the
+tunnel counter and the canvas rect are identical and there is no overflow (scrollWidth = innerWidth);
+the only changed width is 1440, which is the point. Frames: /downloads/desk/linefold-branch-1440.png
+(before) and /downloads/desk/linefold-branch-fixed-1440.png (after).
+
+## Characterisation: what the ten-seed runs do and do not say (2026-12-18)
+
+This is the section a reader should open before quoting any number about whether a district can be won.
+
+### The instrument, and the one thing that was wrong with it for two hours
+
+The page was never edited. A seeded LCG replaces `Math.random` through CDP's
+`Page.addScriptToEvaluateOnNewDocument`, so it is installed before any page script runs and every
+draw of the simulation comes from the seed:
+
+    let a = SEED; Math.random = () => { a = (a*1103515245 + 12345) & 2147483647; return a / 2147483647 }
+
+A station counts as captured when it is within **29 px** of the polyline the drag actually drew, in
+CSS px, not when the drag was aimed at it. That distinction is the whole difference between measuring
+the game and measuring the intent.
+
+Each run returns a digest over the drawn topology, the captured set and the event count, and the guard
+was proven able to fail before it was trusted: a deliberately wrong run (aimed at 0-1, drawn through
+0-2) returned INVALID. A guard that has only ever been seen green is not a guard.
+
+**The defect: for two hours the harness reported blocked runs as results.** The page pauses itself at
+every 22 s week boundary behind an un-dismissed modal, and the harness never dismissed it, so runs
+that had stopped at 22 s were being scored as runs that had finished. Every number produced before
+that was found is void, which is why the enumeration below starts after it.
+
+### The enumeration: 12 topologies, one seed, cap 60 s, modal answered
+
+| topology | moved of 18 | ended |
+| --- | --- | --- |
+| two 3-chains (0-1-2, 3-4-5) | **16** | overflow, 31.3 s |
+| one 6-line | 11 | overflow |
+| 4-row + pair (F) | 8 | overflow |
+| the other nine | 0-2 | overflow |
+
+One run per topology cannot rank them: the spread *within* one topology turned out to be the size of
+the difference between topologies. That is the finding the table is here to record.
+
+### Ten seeds of the best topology, on the build that ships
+
+Ten seeds, cap 60 s, real touch drags, and the week offer picked through the strip the way a player
+would - one click per pending offer. 412x915, branch review/first-run.
+
+| seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| moved | 14 | **18** | 4 | 12 | **20** | **20** | 1 | 17 | **18** | **19** |
+| won | - | yes | - | - | yes | yes | - | - | yes | yes |
+| end | 33.6 | 33.4 | 21.8 | 30.5 | 33.4 | 39.0 | 19.5 | 34.3 | 30.9 | 34.4 s |
+
+**5 of 10 reached 18**, wins in 30.9-39.0 s, no run blocked by the offer. Seeds 3 and 7 died at 21.8
+and 19.5 s, before the first week boundary, so they took no upgrade - the loss condition, not the offer.
+
+The ten seeds are not the same ten runs as the retired table below. The seed sets the page's random
+stream, and that stream diverges as soon as the loop stops being paused, because the pause changed how
+many frames ran per second of game time. So this is ten fresh draws, not a paired comparison: 5/10
+against 1/10 is Fisher exact p = 0.14 two-sided and the intervals overlap (0.24-0.76 against
+0.02-0.40). What it establishes is that the target is reachable on the shipping build and that nothing
+in the offer path blocks a run. It does not establish that the offer change made the district easier.
+
+### Ten seeds of the best topology, on the retired build
+
+Same topology, ten seeds, cap 60 s, modal answered:
+
+| seed | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| moved | 16 | 11 | 17 | **19** | 4 | 10 | 4 | 17 | 6 | 7 |
+| reached 18 | - | - | - | **yes, 32.9 s** | - | - | - | - | - | - |
+
+Scores 4-19, loss times 19.2-44.1 s, **1 of 10 seeds reached the target of 18**.
+
+### What that is, in the words it has to be quoted in
+
+> The target of 18 was attained by a fixed script on 1 of 4 seeds in 32.9 seconds. That is a
+> reachability demonstration. It is not a difficulty verdict and it is not "the district is winnable by
+> a player". A fixed plan that upgrades at one moment is strictly weaker than a person who reacts to
+> the spawn, so 1 in 4 is a floor on human success, not an estimate of it.
+
+The count moved from 1 in 4 to 1 in 10 as seeds were added, and 1 in 10 is the number this lane
+carries. Reachability is demonstrated; difficulty is not measured here at all.
+
+### Withdrawn, and why they are written down
+
+- **"13 of 18."** Reported once, never reproduced in any later run of the same topology. Withdrawn.
+- **"Loss time is deterministic."** Ten seeds give loss times from 19.2 s to 44.1 s on one topology.
+  The claim was wrong, and it was wrong in the direction that flatters an instrument: it made a noisy
+  measurement look like a stable one.
+- **"Not shown reachable."** Superseded by the ten-seed run above; the target was reached.
+
+### The overflow ring: a ratio ladder, then two rulings
+
+The ring that telegraphs overflow was drawn at `rgba(44,51,49,.12)` on `#efebe0`: **1.23:1** computed
+and 1.24-1.25 measured off the pixels. The red heat arc on top of it was the only visible mark, so a
+third and two thirds of the limit could only be compared as arc lengths against nothing.
+
+Ladder, computed from the same ink at rising alpha against the cream ground: .30 -> 1.73, .45 -> 2.44,
+.60 -> 3.43, .75 -> 5.29, .90 -> 7.75, solid ink -> **10.85:1** measured off the pixels. (An earlier
+10.12:1 in this lane's messages was an arithmetic slip; 10.85 is the measured value and supersedes it.)
+
+Solid ink fixed the denominator and broke the hierarchy: at 10.85 the track outshouted the arc, which
+is 3.56:1 and cannot be raised to 4.5:1 against both near-black ink and cream ground, because no
+colour sits 4.5 from both. The owner's ruling is the resolution, and it is a measurement rather than a
+preference: **the arc is louder by weight, not by contrast.** Track `rgba(44,51,49,.6)` at `R*.28`,
+arc `#d64b43` at `R*.5`.
+
+| | track | arc |
+| --- | --- | --- |
+| stroke at 412x915 | 3.46 px | 6.18 px |
+| stroke at 320x568 | 2.80 px | 5.00 px |
+| contrast on the ground, 412 | 3.51:1 | 3.56:1 |
+| contrast on the ground, 320 | 3.54:1 | 3.60:1 |
+
+So the two marks are now almost equal in contrast and separated 1.8:1 in mass. Coverage measured off
+the pixels at 412: **33.8%** of the circle at f=0.333 and **67.1%** at f=0.671.
+
+**At 320 the bands stay separate but the fraction can be eaten.** A radial scan at the arc's
+mid-angle finds 5.12 px of red and 0 px of track; at the track's mid-angle 2.88 px of track and 0 px of
+red. But at a station whose passenger cluster is drawn on the arc's side, the visible red measured 24%
+against a true 33.5%, because the cluster sits at 1.85R and the ring band runs 1.8R-2.3R. The
+occlusion is not caused by the weight change and predates it; it is recorded here as the one place a
+weight-based hierarchy loses the fraction, and the one-number fix (push the cluster outside 2.3R) is
+the owner's call.
+
+### Forty sequential runs, one browser at a time
+
+The ten-seed table above was measured with up to six browsers running at once. This game's behaviour is
+frame-rate sensitive - the same finding as the seed stream diverging when the loop stops being paused -
+so a browser starved by siblings plays a slightly different game. Forty runs were therefore repeated
+with one browser at a time, nothing else on the machine:
+
+| | sequential, 40 runs | pooled, 40 runs (up to 6 browsers) |
+| --- | --- | --- |
+| reached 18 | **29** | 27 |
+| rate | **72.5%** | 67.5% |
+| 95% interval (Wilson) | **57.2-83.9** | 52.0-79.9 |
+
+The sequential rate sits inside the pooled interval and the pooled rate sits inside the sequential one,
+so the concurrency confound did not move the rate at these counts.
+
+Sequential distribution: moved 1 to 20, median 19; wins 33.4-39.0 s with 25 of the 29 inside 33-36 s;
+losses 21.1-35.1 s; two runs took no upgrade and both died before the first week boundary, which is the
+overflow condition rather than the offer.
+
+**Reachability is the gate and it passes; the rate is a design reading and is the owner's call.** The
+policy here never reacts to a spawn, so the rate is a floor for a person rather than an estimate of one.
+
+### The starter line is not a gauge sample
+
+Every district opens with a red line already drawn through its first three stations. That line's own
+red lies on the circle a ring reading samples, so a ring measured on a station the line crosses reads
+the line as heat: at station 2 with a true fraction of 0.833 the visible red measured 0.892 at 412 and
+0.898 at 320, and on the first pass, which sampled stations 0-2, a true 0.167 read 0.379.
+
+**Any station the drawn line crosses is not a valid gauge sample.** Read the ring on stations the line
+does not pass through, and say which stations were used. A reader who does not know this will
+re-derive the 21-point error at low fractions and conclude the ring broke, when what broke was the
+sample. (The same line is why an early 320 ring frame appeared to have a red bar across the station: it
+was the starter line, not a stray drag.)
+
+### The probe line
+
+**A probe that cannot reach the condition demonstrates nothing.** Tonight the thing blocking the probe
+was the page's own feature: a modal that paused the game at 22 s, and a harness that scored the pause
+as a result. The rule that follows is not "check the harness" in general, it is specific: before
+believing a null result, prove the probe can produce a positive one, and if it cannot, find out what
+stopped it before you write down what it found.
+
+### The first-run fixes this section was measured against
+
+The modal is gone as a block: the week offer is a strip above the tray, it never pauses the game, it
+persists across weeks until it is picked, and it counts what is waiting. Measured at 412x915, two
+lines drawn, no click after: before, game time stopped at 22.01 s and was still 22.01 s 14.6 s later
+with moved frozen at 2; after, game time runs 22.14 s to 31.19 s and moved climbs 1 to 12. Offer
+persistence: at week 2 one offer is pending and no count shows; at week 3 two are pending and the strip
+reads "2 waiting"; one pick leaves the strip up with one pending; the second pick closes it.
+
+## The design review's four fixes (2026-12-18)
+
+The critic reviewed 882ab29 and found one defect and three gaps. All four are fixed on review/first-run at
+fef2852, and each one was measured before and after.
+
+1. **Safe area.** The tray sat at `max(16px, env(safe-area-inset-bottom))`, which is not the same as adding
+   the inset: with a 34 px home indicator the swatches' lower edge lands exactly on the indicator line with
+   no gap of its own. Now `calc(env(...) + 16px)` - unchanged at 16 px where there is no indicator, 16 px of
+   clear space above it where there is. The inset could not be emulated in this Chrome build
+   (`Emulation.setSafeAreaInsets` is absent), so this one is checked as a rule plus the unchanged zero-inset
+   measurement, not as a device measurement.
+2. **The gesture stays at every width.** At 360 and below the gesture line was the one being dropped to make
+   room. Now the goal shortens - "18 passengers before a stop overflows" - and the gesture stays. The frame
+   caught what no measurement had: at 320 the sentence ran under the pause button at x 266, so the hint takes
+   a 46 px right padding there and the text ends at 256.
+3. **Desktop earns the width.** Column 640 -> 960, counter and pause anchored to it, and a real type step:
+   brand 13 -> 16, hint 13 -> 16 (gesture 14), day 13 -> 15, counter 26 -> 36, district 23 -> 28, sub 13 ->
+   15. The board goes 540 -> 648 at 1440x900 and 461 -> 553 at 1024x768, from the height factor 0.60 -> 0.72.
+   No horizontal overflow at 320, 390, 412, 1024 or 1440.
+4. **The tunnel counter has its unit.** "2 left" -> "2 tunnels left", moved above the tray so the words fit,
+   and anchored 12 px left of the tray at desktop rather than stranded at the column edge.
+
+What the review said to leave alone and was left alone: the palette, the route's weight and soft shadow, the
+river band, the stop geometry, the letterspaced masthead and the centred composition.
