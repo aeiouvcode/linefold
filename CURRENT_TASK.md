@@ -532,3 +532,22 @@ fef2852, and each one was measured before and after.
 
 What the review said to leave alone and was left alone: the palette, the route's weight and soft shadow, the
 river band, the stop geometry, the letterspaced masthead and the centred composition.
+
+## Deployed, and the repo that publishes (2026-12-18)
+
+The lane had been committing to `aeiouvcode/linefold-backup`, which publishes nothing. The live page is served
+from `aeiouvcode/linefold`, branch `main`, root - a different repo with an unrelated history. The work is now on
+both: linefold main carries it and Pages serves it.
+
+Deploy trail, each read back from the origin with a cache-busting parameter rather than assumed:
+`312e410` -> `50ce6d8` (index.html 9fc94b6b, 38,148 bytes) -> `214e2a8` (index.html eaf5029a, 38,124 bytes,
+the frame-ancestors removal) -> the gesture fix. Verified in a browser after the push, not by hash alone: the
+page renders, `__lf` exists, a drag lays a line, and `__lf.step(1/60)` moves the counter 0 to 6.
+
+Three things worth keeping:
+- **A byte hash proves the file arrived, not that the page runs.** The page carries a CSP with script and style
+  pins; a wrong pin gives a blank page that hashes perfectly. Load it and read the console.
+- **Three of the copy strings are not in the source.** The goal is composed at runtime from the level target and
+  "TUNNELS" is uppercased by CSS, so grepping the bytes for them finds nothing. Read the DOM.
+- `frame-ancestors` cannot be delivered from a `<meta>` tag; the browser logs it as ignored on every load. It was
+  removed rather than left as noise our own CSP created.
